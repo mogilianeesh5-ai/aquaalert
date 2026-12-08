@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaAlert | Water Leak Reporting</title>
+<style>
+:root{--blue:#087eae;--deep:#075985;--aqua:#dff7fb;--ink:#153047;--muted:#64748b;--line:#dbe8ee;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(125deg,#c8f3ff 0%,#e8fbff 24%,#b9eaf7 48%,#e4f9f3 72%,#bfeaf2 100%);background-size:300% 300%;animation:waterShift 18s ease infinite;color:var(--ink);overflow-x:hidden}
+@keyframes waterShift{0%,100%{background-position:0% 40%}50%{background-position:100% 60%}}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 12% 18%,#ffffffb8 0 2%,transparent 24%),radial-gradient(ellipse at 88% 26%,#ffffff99 0 3%,transparent 23%),radial-gradient(ellipse at 48% 90%,#8bd9e455 0 8%,transparent 35%);animation:glowDrift 12s ease-in-out infinite alternate}
+@keyframes glowDrift{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1.5%,-1%,0) scale(1.04)}}
+.water-orb{position:fixed;z-index:0;pointer-events:none;border-radius:50%;border:1px solid #ffffff9c;background:radial-gradient(circle at 30% 25%,#ffffff9c,#8ed9ec22 58%,#ffffff08 72%);box-shadow:inset 0 0 24px #ffffff77,0 12px 35px #168bb51a;animation:orbFloat 12s ease-in-out infinite}
+.water-orb.one{width:180px;height:180px;left:-55px;top:23%;animation-delay:-3s}
+.water-orb.two{width:115px;height:115px;right:3%;top:38%;animation-delay:-7s}
+.water-orb.three{width:230px;height:230px;right:-90px;bottom:4%;animation-delay:-5s}
+@keyframes orbFloat{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-22px) translateX(12px)}}
+.water-wave{position:fixed;left:-10%;width:120%;height:130px;bottom:-58px;border-radius:48% 52% 0 0;background:linear-gradient(180deg,#72cfe455,#3aaecb22);z-index:0;pointer-events:none;animation:waveMove 10s ease-in-out infinite alternate}
+.water-wave.wave2{bottom:-82px;opacity:.65;animation-duration:14s;animation-direction:alternate-reverse}
+@keyframes waveMove{from{transform:translateX(-3%) rotate(-2deg)}to{transform:translateX(3%) rotate(2deg)}}
+header,main,footer{position:relative;z-index:1}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px max(18px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;color:var(--deep)}.drop{font-size:28px}
+button{border:0;border-radius:11px;background:var(--blue);color:white;padding:11px 16px;font-weight:700;cursor:pointer}button:hover{filter:brightness(.95)}button.secondary{background:#e8f5f9;color:var(--deep);border:1px solid #c6e5ef}button.small{padding:8px 11px;font-size:12px}
+main{max-width:1080px;margin:26px auto;padding:0 18px 50px}.hero{text-align:center;padding:28px 10px 22px}.hero h1{font-size:clamp(28px,5vw,42px);margin:0 0 10px}.hero p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:#ffffffed;backdrop-filter:blur(9px);border:1px solid #ffffffd9;border-radius:18px;padding:22px;box-shadow:0 12px 32px #087eae13,0 2px 8px #0b54700a}.panel h2{margin:0 0 15px;font-size:21px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbdde5;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:85px;resize:vertical}.hint{font-size:12px;color:var(--muted);line-height:1.5}.full{width:100%;margin-top:15px}
+.report{border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:12px}.report-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.pill{font-size:11px;font-weight:700;background:#e7f5fa;color:#075985;padding:6px 9px;border-radius:30px}.muted{color:var(--muted);font-size:13px}.track{margin-top:12px}
+.hidden{display:none!important}.profile{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700}.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#dff7fb;display:grid;place-items:center;font-size:18px}
+.modal{position:fixed;inset:0;background:#06263899;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}.modal-card{background:white;border-radius:18px;padding:22px;width:min(680px,100%);max-height:90vh;overflow:auto}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.close{background:#eef5f7;color:#345;padding:7px 11px}
+.timeline{margin:22px 0 8px}.step{display:grid;grid-template-columns:30px 1fr;gap:12px;position:relative;padding-bottom:20px}.step:not(:last-child):before{content:"";position:absolute;left:14px;top:29px;bottom:0;width:2px;background:#d8e7ed}.dot{width:29px;height:29px;border-radius:50%;background:#edf2f5;color:#718096;display:grid;place-items:center;font-size:13px;font-weight:800;z-index:1}.step.done .dot{background:#d9f5e9;color:var(--green)}.step.current .dot{background:#dff5fc;color:var(--blue);outline:3px solid #eaf9fd}.step h3{font-size:15px;margin:4px 0}.step p{font-size:12px;color:var(--muted);margin:4px 0}
+.bar{height:9px;background:#e8f0f3;border-radius:20px;overflow:hidden;margin:12px 0}.bar span{display:block;height:100%;background:linear-gradient(90deg,#19a4c7,#27b88a);width:0%;transition:width .3s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}.stat{background:#f2fafc;padding:12px;border-radius:12px}.stat b{display:block;font-size:17px}.stat small{color:var(--muted);font-size:11px}
+.notice{background:#fff8e7;border:1px solid #f4e1aa;border-radius:10px;padding:11px;font-size:12px;color:#775b16;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}header{padding:12px 16px}.stats{grid-template-columns:1fr 1fr}}
+
+.rain-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1;opacity:.62}
+.raindrop{position:absolute;top:-45px;width:2px;height:24px;background:linear-gradient(transparent,#168fbd);border-radius:4px;filter:drop-shadow(0 0 2px #ffffffaa);animation:rainfall linear infinite}
+@keyframes rainfall{to{transform:translateY(110vh)}}
+header,main,footer{position:relative;z-index:2}
+.brand .drop{display:inline-block;animation:dropBob 2.8s ease-in-out infinite}
+@keyframes dropBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.coin-chip{display:inline-flex;align-items:center;gap:6px;background:#fff6d9;color:#805500;border:1px solid #f0d78c;border-radius:30px;padding:7px 11px;font-size:12px;font-weight:800}
+.coin-pop{animation:coinPop .65s ease-out}
+@keyframes coinPop{0%{transform:scale(.6);opacity:.3}65%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
+.thankyou{background:linear-gradient(120deg,#e2fbf5,#e7f8ff);border:1px solid #c7eee3;border-radius:12px;padding:12px;margin-top:12px;color:#12664e;font-weight:700}
+@media(prefers-reduced-motion:reduce){.raindrop,.brand .drop,.coin-pop,.water-orb,.water-wave,body,body:before{animation:none!important}}
+
+.final-card{position:relative;overflow:hidden;text-align:center;min-height:360px;background:linear-gradient(150deg,#e8fbff,#f2fffb 60%,#d9f4ff);display:grid;place-items:center}
+.final-rain{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.final-rain i{position:absolute;top:-30px;width:2px;height:24px;border-radius:5px;background:linear-gradient(transparent,#4cb8dd);animation:finalRainfall linear infinite}
+@keyframes finalRainfall{to{transform:translateY(460px)}}
+.final-content{position:relative;z-index:1;max-width:480px;padding:22px 12px}
+.final-drop{font-size:54px;animation:dropBob 1.8s ease-in-out infinite}
+.final-kicker{letter-spacing:2px;font-size:10px;font-weight:800;color:#1684a8}
+.final-content h2{font-size:30px;margin:8px 0 15px;color:#075985}
+.final-quote{font-family:Georgia,serif;font-style:italic;font-size:19px;line-height:1.5;color:#17647b}
+.final-sub{font-size:13px;line-height:1.6;color:#587181;margin:16px 0 22px}
+.evaporate{animation:evaporate .9s ease forwards}
+.field-evaporate{animation:fieldEvaporate .72s ease-in-out both;transform-origin:center}
+@keyframes fieldEvaporate{0%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}35%{opacity:.65;filter:blur(2px);transform:translateY(-4px) scale(.99)}70%{opacity:.08;filter:blur(9px);transform:translateY(-13px) scale(.97)}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+@keyframes evaporate{0%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}100%{opacity:0;filter:blur(9px);transform:translateY(-25px) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.final-rain i,.final-drop,.evaporate{animation:none!important}}
+
+/* V12: V6-inspired water sparkle particles */
+.v6-particle{position:fixed;z-index:35;width:7px;height:7px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 25%,#fff 0%,#70f1ff 42%,#078bb8 78%);box-shadow:0 0 10px #53eaff,0 0 20px #20c8e8;animation:v6Scatter 1.18s cubic-bezier(.16,.7,.2,1) forwards}
+@keyframes v6Scatter{0%{opacity:0;transform:translate(0,0) scale(.2)}14%{opacity:1}68%{opacity:.92}100%{opacity:0;transform:translate(var(--px),var(--py)) scale(.04)}}
+.panel,.hero,.report,.modal-card{transition:transform .28s ease,box-shadow .28s ease}
+.panel:hover{box-shadow:0 18px 42px #087eae20}
+.hero:before{content:"";position:absolute;inset:-45%;pointer-events:none;background:linear-gradient(110deg,transparent 38%,#ffffff13 50%,transparent 62%);transform:translateX(-65%);animation:heroShimmer 8s ease-in-out infinite}
+@keyframes heroShimmer{0%,35%{transform:translateX(-65%)}75%,100%{transform:translateX(65%)}}
+.coin-pop{animation:coinCelebration .75s cubic-bezier(.2,.8,.2,1) both}
+@keyframes coinCelebration{0%{transform:scale(.86);filter:brightness(1)}45%{transform:scale(1.035);filter:brightness(1.18)}100%{transform:scale(1);filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.v6-particle,.hero:before,.coin-pop{animation:none!important}}
+
+</style>
+</head>
+<body>
+<div class="rain-layer" id="rainLayer" aria-hidden="true"></div>
+<div class="water-orb one"></div><div class="water-orb two"></div><div class="water-orb three"></div>
+<div class="water-wave"></div><div class="water-wave wave2"></div>
+<header>
+  <div class="brand"><span class="drop">💧</span> AquaAlert</div><button id="soundToggle" class="secondary small" type="button" onclick="toggleSound()">🔊 Sound on</button>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><div class="coin-chip">🪙 <span id="coinCount">0</span> Aqua Coins</div><div id="profileArea"><button class="secondary" onclick="openProfile()">Create profile / Login</button></div></div>
+</header>
+<main>
+  <section class="hero"><h1>Every drop matters.</h1><p>Report water leakage and follow the repair journey.</p></section>
+  <div class="grid">
+    <section class="panel">
+      <h2>Report a leakage</h2>
+      <form id="reportForm">
+        <label for="reporter">Your name</label><input id="reporter" required placeholder="Enter your name">
+        <label for="email">Email</label><input id="email" type="email" required placeholder="you@example.com">
+        <label for="country">Country *</label><input id="country" required autocomplete="country-name" placeholder="Your country">
+        <label for="city">City *</label><input id="city" required autocomplete="address-level2" placeholder="Your city">
+        <label for="place">Leakage location / street *</label><input id="place" required placeholder="Street, road or area">
+        <label for="landmark">Nearby landmark *</label><input id="landmark" required placeholder="School, hospital, shop or other landmark">
+        <label for="size">Leakage size</label><select id="size" required><option value="Small">Small</option><option value="Medium" selected>Medium</option><option value="Large">Large</option></select>
+        <label for="leakPhoto">Water leakage picture * (mandatory)</label><input id="leakPhoto" type="file" accept="image/*" required aria-describedby="photoHint">
+        <p class="hint" id="photoHint">Upload a clear photo of the leakage. An image is required before you can submit.</p>
+        <label for="details">What did you notice?</label><textarea id="details" placeholder="Describe the leakage (optional)"></textarea>
+        <button class="full" id="submitReport" type="submit">Submit report</button><div id="thankyouArea"></div>
+      </form>
+      <p class="hint">Demo note: this saves the report in this browser only. It does not contact a water authority.</p>
+    </section>
+    <section class="panel">
+      <h2>My reports</h2>
+      <p class="muted">Your submitted reports appear here. Open a report to see its timeline, estimated finish and total repair time.</p>
+      <div id="myReports"><p class="muted">No reports yet. Submit a report to begin.</p></div>
+    </section>
+  </div>
+  <section class="panel" style="margin-top:18px">
+    <div class="report-top"><div><h2 style="margin-bottom:5px">How tracking works</h2><p class="muted" style="margin:0">Each update is recorded with a date and time.</p></div><span class="pill">DEMO MODE</span></div>
+    <p class="hint">The demo lets you move a report through the repair stages to preview the timeline. In a real deployment, only the assigned repair team or administrator should publish these updates.</p>
+  </section>
+</main>
+<footer>AquaAlert · Hackathon prototype · Demo data stays in this browser</footer>
+
+<div id="finalModal" class="modal hidden"><div class="modal-card final-card">
+  <div class="final-rain" id="finalRain" aria-hidden="true"></div>
+  <div class="final-content">
+    <div class="final-drop">💧</div>
+    <p class="final-kicker">AQUAALERT · EVERY DROP MATTERS</p>
+    <h2>Thank you for caring!</h2>
+    <p class="final-quote">“Great things are done by a series of small things brought together.”</p>
+    <p class="final-sub">Your report has been recorded in this demo. Your effort helps bring attention to water being wasted.</p>
+    <button onclick="closeFinal()">Continue to AquaAlert</button>
+  </div>
+</div></div>
+<div id="profileModal" class="modal hidden"><div class="modal-card" style="max-width:430px">
+  <div class="modal-head"><h2>Create your profile</h2><button class="close" onclick="closeModal('profileModal')">✕</button></div>
+  <label>Display name</label><input id="pName" placeholder="Your name">
+  <label>Email</label><input id="pEmail" type="email" placeholder="you@example.com">
+  <label>Profile picture (optional)</label><input id="pPhoto" type="file" accept="image/*">
+  <button class="full" onclick="saveProfile()">Save profile</button>
+</div></div>
+
+<div id="trackModal" class="modal hidden"><div class="modal-card">
+  <div class="modal-head"><div><h2 id="trackTitle">Report timeline</h2><p class="muted" id="trackSub"></p></div><button class="close" onclick="closeModal('trackModal')">✕</button></div>
+  <div class="stats">
+    <div class="stat"><small>Current status</small><b id="statStatus">Received</b></div>
+    <div class="stat"><small>Estimated completion</small><b id="statEta">—</b></div>
+    <div class="stat"><small>Total repair time</small><b id="statTotal">Pending</b></div>
+  </div>
+  <div class="bar"><span id="progressBar"></span></div><div class="muted" id="progressText"></div>
+  <div id="trackPhotoWrap" class="notice hidden" style="margin:12px 0"><b>Uploaded leakage picture</b><img id="trackPhoto" alt="Uploaded water leakage" style="display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin-top:8px"></div><div class="timeline" id="timeline"></div>
+  <div class="notice" id="etaNotice">Estimated times are illustrative demo estimates, not a promise from a water-service provider.</div>
+  <div id="demoControls" style="margin-top:16px">
+    <h3 style="font-size:15px">Demo admin controls</h3>
+    <p class="hint">Use these buttons to simulate real updates. Each click records the current date and time.</p>
+    <button class="small" onclick="advanceStatus()">Post next update</button>
+    <button class="small secondary" onclick="resolveNow()">Mark as resolved</button>
+  </div>
+</div></div>
+
+<script>
+const stages = [
+  {name:"Report received",detail:"Your report has been saved and is waiting for review."},
+  {name:"Under review",detail:"The report is being checked by the water-service team."},
+  {name:"Repair team assigned",detail:"A repair team has been assigned to this report."},
+  {name:"Repair in progress",detail:"The repair work has started."},
+  {name:"Resolved",detail:"The leakage has been marked as fixed."}
+];
+const estimates = {Small:4,Medium:12,Large:24};
+let reports = JSON.parse(localStorage.getItem("aa_v7_reports") || "[]");
+let profile = JSON.parse(localStorage.getItem("aa_v7_profile") || "null");
+const coinRewards = {Small:20,Medium:50,Large:100};
+let activeReportId = null;
+let soundEnabled = true;
+let audioCtx = null;
+function tone(freq=520,duration=.12,type="sine",gain=.045,delay=0){
+ if(!soundEnabled)return;
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();
+ const osc=audioCtx.createOscillator(),vol=audioCtx.createGain(),t=audioCtx.currentTime+delay;
+ osc.type=type;osc.frequency.setValueAtTime(freq,t);vol.gain.setValueAtTime(.0001,t);vol.gain.exponentialRampToValueAtTime(gain,t+.015);vol.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ osc.connect(vol);vol.connect(audioCtx.destination);osc.start(t);osc.stop(t+duration+.02);
+ }catch(e){}
+}
+function playDrop(){tone(720,.12,"sine",.025);tone(620,.12,"sine",.035,.05);tone(880,.18,"sine",.025,.15);}
+function playSparkle(){tone(950,.18,"sine",.025);tone(1350,.2,"sine",.018,.06);tone(1680,.16,"triangle",.012,.13);}
+function playComplete(){tone(520,.25,"sine",.035);tone(780,.3,"sine",.03,.12);tone(1040,.35,"sine",.025,.24);}
+function playButtonSound(){tone(560,.055,"triangle",.014);tone(820,.07,"sine",.012,.035);}
+function burstWaterParticles(el,count=20){if(!el||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect();const x=r.left+r.width*.72,y=r.top+r.height*.48;for(let i=0;i<count;i++){const p=document.createElement('i');p.className='v6-particle';p.style.left=(x+(Math.random()*28-14))+'px';p.style.top=(y+(Math.random()*14-7))+'px';p.style.setProperty('--px',(Math.random()*190-95)+'px');p.style.setProperty('--py',(-45-Math.random()*145)+'px');p.style.animationDelay=(Math.random()*130)+'ms';document.body.appendChild(p);p.addEventListener('animationend',()=>p.remove(),{once:true});}}
+function playV6Sound(kind){if(kind==='drop')playDrop();else if(kind==='sparkle')playSparkle();else if(kind==='complete')playComplete();else if(kind==='success')playSuccess();else if(kind==='rain')playRainChime();}
+function playEvaporate(){tone(720,.09,"triangle",.025);tone(510,.13,"sine",.018,.07);tone(900,.08,"sine",.012,.16);}
+function playSuccess(){[523,659,784,1046].forEach((f,i)=>tone(f,.22,"sine",.04,i*.13));}
+function playRainChime(){tone(440,.28,"triangle",.025);tone(660,.35,"sine",.02,.18);}
+function toggleSound(){soundEnabled=!soundEnabled;const b=document.getElementById("soundToggle");b.textContent=soundEnabled?"🔊 Sound on":"🔇 Sound off";if(soundEnabled){playDrop();setTimeout(()=>playRainChime(),180);}}
+function makeFinalRain(){const box=document.getElementById("finalRain");if(!box||box.childElementCount)return;for(let i=0;i<48;i++){const d=document.createElement("i");d.style.left=(Math.random()*100)+"%";d.style.animationDuration=(2.2+Math.random()*2.8)+"s";d.style.animationDelay=(-Math.random()*4)+"s";d.style.opacity=(.2+Math.random()*.55);box.appendChild(d);}}
+function showFinalThanks(){const form=document.getElementById("reportForm");form.classList.add("evaporate");playSuccess();makeFinalRain();setTimeout(()=>{form.classList.remove("evaporate");document.getElementById("finalModal").classList.remove("hidden");burstWaterParticles(document.querySelector("#finalModal .final-card"),42);playRainChime();},850);}
+function closeFinal(){document.getElementById("finalModal").classList.add("hidden");}
+
+function stamp(date){return new Date(date).toLocaleString([], {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});}
+function elapsed(start,end){let mins=Math.max(0,Math.round((new Date(end)-new Date(start))/60000));let d=Math.floor(mins/1440),h=Math.floor((mins%1440)/60),m=mins%60;return (d?d+"d ":"")+(h?h+"h ":"")+m+"m";}
+function persist(){localStorage.setItem("aa_v7_reports",JSON.stringify(reports));}
+function updateCoins(){const el=document.getElementById("coinCount");if(el)el.textContent=profile?Number(profile.coins||0):0;}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&b.id!=='soundToggle'&&!b.disabled)playButtonSound();});
+function makeRain(){const layer=document.getElementById("rainLayer");if(!layer)return;for(let i=0;i<68;i++){const d=document.createElement("i");d.className="raindrop";d.style.left=(Math.random()*100)+"%";d.style.animationDuration=(1.8+Math.random()*2.8)+"s";d.style.animationDelay=(-Math.random()*5)+"s";d.style.opacity=(.25+Math.random()*.55);layer.appendChild(d);}playDrop();}
+function openProfile(){document.getElementById("profileModal").classList.remove("hidden");}
+function closeModal(id){document.getElementById(id).classList.add("hidden");}
+function saveProfile(){
+ const name=document.getElementById("pName").value.trim(),email=document.getElementById("pEmail").value.trim(),file=document.getElementById("pPhoto").files[0];
+ if(!name||!email){alert("Please enter your name and email.");return;}
+ const save=(photo)=>{profile={name,email,photo:photo||"",coins:profile?Number(profile.coins||0):0};localStorage.setItem("aa_v7_profile",JSON.stringify(profile));renderProfile();updateCoins();closeModal("profileModal");};
+ if(file){const reader=new FileReader();reader.onload=()=>save(reader.result);reader.readAsDataURL(file);}else save("");
+}
+function renderProfile(){
+ const area=document.getElementById("profileArea");
+ if(!profile){area.innerHTML='<button class="secondary" onclick="openProfile()">Create profile / Login</button>';return;}
+ area.innerHTML='<div class="profile"><span class="avatar">'+(profile.photo?'<img class="avatar" src="'+profile.photo+'">':'👤')+'</span><span>'+escapeHtml(profile.name)+'</span><button class="small secondary" onclick="logout()">Log out</button></div>';
+}
+function logout(){profile=null;localStorage.removeItem("aa_v7_profile");renderProfile();updateCoins();}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderReports(){
+ const host=document.getElementById("myReports");
+ if(!reports.length){host.innerHTML='<p class="muted">No reports yet. Submit a report to begin.</p>';return;}
+ host.innerHTML=reports.slice().reverse().map(r=>'<div class="report"><div class="report-top"><b>'+escapeHtml(r.id)+'</b><span class="pill">'+escapeHtml(stages[r.stage].name)+'</span></div><p class="muted">'+escapeHtml(r.place)+' · '+stamp(r.createdAt)+'</p><button class="small track" onclick="openTrack(\''+r.id+'\')">Track updates</button></div>').join("");
+}
+const reportForm=document.getElementById("reportForm");
+let previousReportField=null;
+reportForm.querySelectorAll("input:not([type=file]),select,textarea").forEach(field=>{
+ field.addEventListener("focus",()=>{
+  playDrop();
+  if(previousReportField && previousReportField!==field){
+   previousReportField.classList.remove("field-evaporate");
+   void previousReportField.offsetWidth;
+   previousReportField.classList.add("field-evaporate");
+   burstWaterParticles(previousReportField,24);
+   playEvaporate();playSparkle();
+   previousReportField.addEventListener("animationend",()=>previousReportField?.classList.remove("field-evaporate"),{once:true});
+  }
+  previousReportField=field;
+ });
+});
+reportForm.addEventListener("submit",e=>{
+ e.preventDefault();
+ if(!reportForm.reportValidity())return;
+ const photoInput=document.getElementById("leakPhoto"),photoFile=photoInput.files&&photoInput.files[0];
+ if(!photoFile){photoInput.setCustomValidity("Please upload a picture of the water leakage.");photoInput.reportValidity();photoInput.addEventListener("change",()=>photoInput.setCustomValidity(""),{once:true});return;}
+ if(!photoFile.type.startsWith("image/")){alert("Please select an image file.");return;}
+ const submitButton=document.getElementById("submitReport");submitButton.disabled=true;submitButton.textContent="Preparing report…";
+ const reader=new FileReader();
+ reader.onerror=()=>{submitButton.disabled=false;submitButton.textContent="Submit report";alert("The picture could not be read. Please choose it again.");};
+ reader.onload=()=>{
+  const now=new Date().toISOString();
+  const r={id:"AA-"+Math.random().toString(36).slice(2,7).toUpperCase(),name:document.getElementById("reporter").value.trim(),email:document.getElementById("email").value.trim(),country:document.getElementById("country").value.trim(),city:document.getElementById("city").value.trim(),place:document.getElementById("place").value.trim(),landmark:document.getElementById("landmark").value.trim(),photo:reader.result,size:document.getElementById("size").value,details:document.getElementById("details").value.trim(),createdAt:now,stage:0,history:[{stage:0,at:now}]};
+  reports.push(r);persist();renderReports();
+  const reward=coinRewards[r.size]||20;
+  const who=profile?profile.name:r.name;
+  if(profile){profile.coins=Number(profile.coins||0)+reward;localStorage.setItem("aa_v7_profile",JSON.stringify(profile));}
+  document.getElementById("thankyouArea").innerHTML='<div class="thankyou coin-pop">Thank you, '+escapeHtml(who)+'! '+(profile?'You earned 🪙 '+reward+' Aqua Coins!':'Create a profile to collect 🪙 '+reward+' Aqua Coins.')+'</div>';
+  burstWaterParticles(document.getElementById("thankyouArea"),34);playComplete();
+  renderProfile();updateCoins();reportForm.reset();previousReportField=null;submitButton.disabled=false;submitButton.textContent="Submit report";showFinalThanks();openTrack(r.id);
+ };
+ reader.readAsDataURL(photoFile);
+});
+function openTrack(id){activeReportId=id;drawTrack();document.getElementById("trackModal").classList.remove("hidden");}
+function drawTrack(){
+ const r=reports.find(x=>x.id===activeReportId);if(!r)return;
+ document.getElementById("trackTitle").textContent="Report "+r.id;
+ const photoWrap=document.getElementById("trackPhotoWrap"),photo=document.getElementById("trackPhoto");if(r.photo){photo.src=r.photo;photoWrap.classList.remove("hidden");}else{photo.removeAttribute("src");photoWrap.classList.add("hidden");}
+ document.getElementById("trackSub").textContent=r.place+" · Near "+r.landmark+" · "+r.city+", "+r.country+" · "+r.size+" leakage";
+ document.getElementById("statStatus").textContent=stages[r.stage].name;
+ const expectedHours=estimates[r.size],eta=new Date(new Date(r.createdAt).getTime()+expectedHours*3600000);
+ document.getElementById("statEta").textContent=r.stage===4?"Completed":eta.toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+ document.getElementById("statTotal").textContent=r.stage===4?elapsed(r.createdAt,r.history[r.history.length-1].at):"Pending";
+ const pct=[0,25,50,75,100][r.stage];document.getElementById("progressBar").style.width=pct+"%";
+ document.getElementById("progressText").textContent=pct+"% journey completed";
+ document.getElementById("timeline").innerHTML=stages.map((s,i)=>{
+  const h=r.history.find(x=>x.stage===i),cls=i<r.stage?"done":i===r.stage?"current":"";
+  return '<div class="step '+cls+'"><div class="dot">'+(h?'✓':i+1)+'</div><div><h3>'+s.name+'</h3><p>'+s.detail+'</p><p><b>'+(h?stamp(h.at):"Waiting for update")+'</b></p></div></div>';
+ }).join("");
+ document.getElementById("etaNotice").textContent=r.stage===4?"This report was marked resolved in the demo. Total time is calculated from the recorded submission and resolution timestamps.":"Illustrative estimate: around "+expectedHours+" hours from report submission (about "+stamp(eta)+"). Actual repair time depends on the service team. Demo updates are manually simulated.";
+ document.getElementById("demoControls").classList.toggle("hidden",r.stage===4);
+}
+function advanceStatus(){const r=reports.find(x=>x.id===activeReportId);if(!r||r.stage>=4)return;r.stage++;r.history.push({stage:r.stage,at:new Date().toISOString()});persist();renderReports();drawTrack();playComplete();}
+function resolveNow(){const r=reports.find(x=>x.id===activeReportId);if(!r||r.stage===4)return;const now=new Date().toISOString();r.stage=4;r.history.push({stage:4,at:now});persist();renderReports();drawTrack();playSuccess();}
+renderProfile();renderReports();updateCoins();makeRain();
+</script>
+</body>
+</html>
